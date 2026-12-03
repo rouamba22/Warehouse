@@ -3,7 +3,7 @@
 **Feature ID:** 6
 **Kind:** Daily warehouse work
 **Branch pattern:** `feature/6-customer-order-management`
-**Status:** Draft
+**Status:** Final
 **Created:** 2026-09-28
 **Input:** Office Staff take a customer order using only the customer name and ID. A Warehouse Worker picks the items. When the pick is done, the order is Ready for pickup or delivery. Address, phone, and billing terms stay hidden from Office Staff and from the Worker.
 **Depends on:** [Feature 1 — Staff Login and Access](feature-1-staff-login-access.md), [Feature 2 — Customer Management](feature-2-customer-management.md), [Feature 4 — Item and Product Catalog](feature-4-item-product-catalog-management.md)

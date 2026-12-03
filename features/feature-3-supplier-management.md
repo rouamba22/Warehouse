@@ -3,7 +3,7 @@
 **Feature ID:** 3
 **Kind:** Record-keeping
 **Branch pattern:** `feature/3-supplier-management`
-**Status:** Draft
+**Status:** Final
 **Created:** 2026-09-28
 **Input:** The warehouse buys from suppliers and needs to store their info instead of keeping it on paper. Supplier info like terms and cost is private, so only the Manager can see or change it.
 **Depends on:** [Feature 1 — Staff Login and Access](feature-1-staff-login-access.md)

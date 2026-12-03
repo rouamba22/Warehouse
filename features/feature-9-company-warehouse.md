@@ -3,7 +3,7 @@
 **Feature ID:** 9
 **Kind:** Record-keeping
 **Branch pattern:** `feature/9-company-warehouse`
-**Status:** Draft
+**Status:** Final
 **Created:** 2026-12-02
 **Input:** The warehouse belongs to one company. Stock is stored in bins inside that one warehouse. Workers scan those bin codes when they put stock away or pick an order.
 **Depends on:** [Feature 1 — Staff Login and Access](feature-1-staff-login-access.md)

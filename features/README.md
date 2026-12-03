@@ -51,6 +51,10 @@ Keep snapshots in sync when schema, API, or product rules change — **in the sa
 | [reference/api.md](./reference/api.md) | Current REST API (update in feature PR when API changes) |
 | [reference/behavior.md](./reference/behavior.md) | Current product rules (update in feature PR when rules change) |
 
+## Final design
+
+`design-final` is the set to turn in. Each feature spec is marked **Status: Final**. The design-draft review comments are already merged to `main`.
+
 ## Design draft
 
 This branch adds the design sections to each feature. Record-keeping features are separate from daily warehouse work. Feature 9 adds the one company, the one warehouse, and the bins. Feature 5 adds put away and the draft reorder. Feature 6 adds directed picking. Feature 8 adds the Bill of Lading and the delivery route. The scanner screen is shared by put away and picking.

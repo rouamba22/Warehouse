@@ -3,7 +3,7 @@
 **Feature ID:** 7
 **Kind:** Daily warehouse work
 **Branch pattern:** `feature/7-inventory-count-adjustment`
-**Status:** Draft
+**Status:** Final
 **Created:** 2026-09-28
 **Input:** A Warehouse Worker counts what is really in the bin. If the count does not match quantity on hand, they enter a reason and the system updates the quantity. The old paper count sheet goes away.
 **Depends on:** [Feature 1 — Staff Login and Access](feature-1-staff-login-access.md), [Feature 4 — Item and Product Catalog](feature-4-item-product-catalog-management.md)
@@ -53,6 +53,7 @@ The requirements file for this feature was empty on the requirements branch. Thi
 - **FR-005**: The adjustment MUST record the previous quantity, the counted quantity, the reason, and which staff member saved it.
 - **FR-006**: A Manager MAY view the adjustment list. A Manager MUST NOT type a new quantity on the item screen (Feature 4). A Manager MAY save a count on this screen.
 - **FR-007**: The system MUST NOT let Office Staff or a Driver save a count.
+- **FR-008**: When a saved count sets quantity on hand to the reorder point or below, the draft supplier-order rule in Feature 5 MUST run.
 
 ---
 
@@ -76,6 +77,7 @@ The requirements file for this feature was empty on the requirements branch. Thi
 - **SC-001**: A matching count saves a record and leaves quantity on hand the same.
 - **SC-002**: A mismatch with a reason changes quantity on hand to the counted quantity and keeps the reason.
 - **SC-003**: A Driver who tries to save a count sees `You do not have permission to perform this action.`
+- **SC-004**: A count that sets quantity on hand to the reorder point or below creates the draft supplier order from Feature 5 when one is not already open.
 
 ---
 
@@ -135,6 +137,13 @@ The requirements file for this feature was empty on the requirements branch. Thi
 * **When** I try to save a count for item `IN-4021`
 * **Then** the system blocks it and shows `You do not have permission to perform this action.`
 
+#### Scenario: Count drops the item to its reorder point
+* **Given** item `IN-4021` has quantity on hand `10` and a reorder point of `8`
+* **And** no draft or open supplier order already contains `IN-4021`
+* **When** I save a counted quantity of `8` with reason `Damaged`
+* **Then** quantity on hand becomes `8`
+* **And** a supplier order with status `draft` is created for the reorder quantity
+
 ---
 
 ## Data Ownership
@@ -174,8 +183,8 @@ Count body: `{ "itemNumber": "IN-4021", "countedQty": 8, "reason": "Damaged" }`.
 
 ## Definition of Done
 
-*   [ ] Backend and frontend implemented per this spec (**FR-001** through **FR-007**)
-*   [ ] **Success Criteria (SC-001** through **SC-003)** met
+*   [ ] Backend and frontend implemented per this spec (**FR-001** through **FR-008**)
+*   [ ] **Success Criteria (SC-001** through **SC-004)** met
 *   [ ] A mismatch updates `items.qtyOnHand` and stores the reason and staff id
 *   [ ] `features/reference/data-model.md`, `api.md`, and `behavior.md` updated
 
