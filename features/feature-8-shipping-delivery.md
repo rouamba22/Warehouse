@@ -3,7 +3,7 @@
 **Feature ID:** 8
 **Kind:** Daily warehouse work
 **Branch pattern:** `feature/8-shipping-delivery`
-**Status:** Draft
+**Status:** Final
 **Created:** 2026-09-28
 **Input:** Once an order is ready, it needs to go out on a truck or be picked up, and the warehouse needs to track that instead of using a paper Bill of Lading.
 **Depends on:** [Feature 1 — Staff Login and Access](feature-1-staff-login-access.md), [Feature 6 — Customer Order Management](feature-6-customer-order-management.md)

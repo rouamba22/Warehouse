@@ -3,7 +3,7 @@
 **Feature ID:** 2
 **Kind:** Record-keeping
 **Branch pattern:** `feature/2-customer-management`
-**Status:** Draft
+**Status:** Final
 **Created:** 2026-09-28
 **Input:** The warehouse sells to customers and needs their info on file instead of on paper. Address, contact, and billing terms are private, so only the Manager can see or change the full record. Office Staff later see only the customer name and ID when they take an order (Feature 6).
 **Depends on:** [Feature 1 — Staff Login and Access](feature-1-staff-login-access.md)

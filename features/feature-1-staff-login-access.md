@@ -3,7 +3,7 @@
 **Feature ID:** 1
 **Kind:** Record-keeping. A user in this system is a staff account. There is no separate user table.
 **Branch pattern:** `feature/1-staff-authentication-access-management`
-**Status:** Draft
+**Status:** Final
 **Created:** 2026-09-28
 **Input:** Workers need their own login so the warehouse can stop using paper and make sure people only see the screens they need for their job.
 **Depends on:** none
@@ -266,6 +266,7 @@ Base path: `/warehouse`. Errors are `{ "message": "..." }`. Success returns the 
 - Login labels: **Employee ID**, **PIN**, button **Log in**.
 - Home shows the worker's name and a **Log out** button.
 - Staff screen labels: **Employee ID**, **First name**, **Last name**, **PIN**, **Role**, button **Add worker**, button **Turn off**.
+- The staff list is the selection screen. Select a row before **Turn off**.
 - Empty staff list: `No workers yet.`
 - Loading: `Loading...`
 - Wrong PIN stays on Login and shows `Invalid Employee ID or PIN.`

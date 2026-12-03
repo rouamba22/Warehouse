@@ -3,7 +3,7 @@
 **Feature ID:** 5
 **Kind:** Daily warehouse work
 **Branch pattern:** `feature/5-supplier-ordering-receiving`
-**Status:** Draft
+**Status:** Final
 **Created:** 2026-09-28
 **Input:** The Manager orders stock from a supplier. A Warehouse Worker receives the shipment, puts it in a bin, and the quantity on hand goes up. This replaces the paper receiving log.
 **Depends on:** [Feature 1 — Staff Login and Access](feature-1-staff-login-access.md), [Feature 3 — Supplier Management](feature-3-supplier-management.md), [Feature 4 — Item and Product Catalog](feature-4-item-product-catalog-management.md)

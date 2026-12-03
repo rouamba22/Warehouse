@@ -3,7 +3,7 @@
 **Feature ID:** 4
 **Kind:** Record-keeping
 **Branch pattern:** `feature/4-item-product-catalog-management`
-**Status:** Draft
+**Status:** Final
 **Created:** 2026-09-28
 **Input:** The warehouse needs an item catalog so staff can pick and receive by item number instead of by memory. Item cost is private. Only the Manager can see or change cost. Warehouse Workers can see the item number, description, bin, and quantity on hand.
 **Depends on:** [Feature 1 — Staff Login and Access](feature-1-staff-login-access.md), [Feature 3 — Supplier Management](feature-3-supplier-management.md)
