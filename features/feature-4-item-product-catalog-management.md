@@ -1,6 +1,7 @@
 # Feature: Item and Product Catalog
 
 **Feature ID:** 4
+**Kind:** Record-keeping
 **Branch pattern:** `feature/4-item-product-catalog-management`
 **Status:** Draft
 **Created:** 2026-09-28
@@ -79,7 +80,7 @@ The requirements file for this feature was empty on the requirements branch. Thi
 - Item number is typed by the Manager, such as `IN-4021`. It is not the database `id`.
 - Unit cost is the cost from the supplier, not the price charged to a customer. Customer price is out of scope.
 - One item has one supplier and one bin in this draft.
-- Reorder point is a number the Manager stores. This feature does not create a purchase order by itself.
+- Reorder point is a number the Manager stores on the item. Feature 5 creates the draft supplier order when quantity on hand falls to that point.
 
 ## Edge Cases
 
@@ -210,7 +211,8 @@ If a PUT body includes `qtyOnHand`, the API ignores it and keeps the stored quan
 
 | Screen | Route | Who | Picture |
 |--------|-------|-----|---------|
-| Items | `/items` | Manager, Warehouse Worker | [items.svg](../docs/ui/items.svg) |
+| Item list | `/items` | Manager, Warehouse Worker | [items-list.svg](../docs/ui/items-list.svg) |
+| Item | `/items/:id` | Manager, Warehouse Worker | [items.svg](../docs/ui/items.svg) |
 
 - Manager labels: **Item number**, **Description**, **Supplier**, **Unit cost**, **Bin**, **Reorder point**, **Qty on hand** (read only), button **Add item**, button **Search**, button **Save**, button **Deactivate**.
 - Warehouse Worker sees **Item number**, **Description**, **Bin**, and **Qty on hand** only. No cost fields and no **Add item** button.
@@ -229,6 +231,6 @@ If a PUT body includes `qtyOnHand`, the API ignores it and keeps the stored quan
 ## Out of Scope
 
 *   Customer sell price
-*   More than one bin or more than one supplier per item
-*   Automatic reorder when quantity hits the reorder point
+*   More than one supplier per item
 *   Receiving, picking, and cycle counts ([Feature 5](feature-5-supplier-ordering-receiving.md), [Feature 6](feature-6-customer-order-management.md), [Feature 7](feature-7-inventory-count-adjustment.md))
+*   The draft supplier order itself ([Feature 5](feature-5-supplier-ordering-receiving.md))

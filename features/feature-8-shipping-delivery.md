@@ -1,6 +1,7 @@
 # Feature: Shipping & Delivery
 
 **Feature ID:** 8
+**Kind:** Daily warehouse work
 **Branch pattern:** `feature/8-shipping-delivery`
 **Status:** Draft
 **Created:** 2026-09-28
@@ -80,6 +81,10 @@
 - **FR-008**: When a pickup order is marked picked up, the system MUST set its status to Completed and record the date and who picked it up.
 - **FR-009**: The system MUST NOT let a Driver or a Warehouse Worker assign a Driver to an order. A Manager MAY assign a Driver, same as Office Staff.
 - **FR-010**: The system MUST NOT let anyone who is not a Driver mark a delivery as delivered.
+- **FR-011**: When a Driver is assigned, the system MUST create a Bill of Lading for that order. The Bill of Lading MUST show the BOL number, order, driver, delivery address, and each item with its quantity. It MUST NOT show the customer phone or billing terms.
+- **FR-012**: Office Staff or a Manager MUST be able to build one delivery route for one driver on one date. The route MUST list the assigned delivery stops in the order the driver should drive them.
+- **FR-013**: A Driver MUST see only their own route, in stop order, on My deliveries.
+- **FR-014**: A pickup MUST NOT be placed on a delivery route and MUST NOT get a Bill of Lading.
 
 ---
 
@@ -108,6 +113,8 @@
 - **SC-003**: The Driver can complete the delivery with received-by `J. Smith` and the status becomes `completed`.
 - **SC-004**: Office Staff can complete a ready pickup with a received-by name.
 - **SC-005**: A Driver cannot assign a driver, and Office Staff cannot mark a delivery delivered.
+- **SC-006**: Assigning a driver creates Bill of Lading `BOL-1001` for that delivery.
+- **SC-007**: A route for that driver lists the stop, and the driver sees that stop on My deliveries.
 
 ---
 
@@ -146,6 +153,7 @@ This feature adds new fields to the `orders` table from Customer Order Managemen
 * **When** I assign that Driver to the order
 * **Then** the order's status becomes `Assigned`
 * **And** the date shipped is recorded
+* **And** Bill of Lading `BOL-1001` exists for that order with the address and the item lines
 
 #### Scenario: Cannot assign a Driver to a pickup order
 * **Given** a pickup order exists with status `Ready`
@@ -217,6 +225,9 @@ Base path: `/warehouse`. Auth: Bearer token. Errors: `{ "message": "..." }`. Sta
 | GET | `/warehouse/deliveries/mine` | Yes | `200` array with `deliveryAddress`, lines (`itemNumber`, `qty`); no customer name or phone | `403` |
 | POST | `/warehouse/orders/:id/deliver` | Yes | `200` order with status `completed`, `receivedBy`, `completedAt` | `400` `Please fill in all required fields.` · `403` · `404` `No order found.` |
 | POST | `/warehouse/orders/:id/pickup` | Yes | `200` order with status `completed`, `receivedBy`, `completedAt` | `400` `This order is not a pickup.` or `This order is not ready.` or `Please fill in all required fields.` · `403` · `404` |
+| GET | `/warehouse/orders/:id/bol` | Yes | `200` `{ bolNumber, orderId, driverId, deliveryAddress, lines }` | `400` `This order is not a delivery.` · `403` · `404` |
+| POST | `/warehouse/routes` | Yes | `201` route with ordered stops | `400` `Choose an active driver.` or `Add at least one stop.` · `403` |
+| GET | `/warehouse/routes/mine` | Yes | `200` today's route for the signed-in driver, stops in order | `403` |
 
 Assign body: `{ "driverId": 4 }`. Deliver and pickup body: `{ "receivedBy": "J. Smith" }`.
 
@@ -224,7 +235,10 @@ Assign body: `{ "driverId": 4 }`. Deliver and pickup body: `{ "receivedBy": "J. 
 
 | Screen | Route | Who | Picture |
 |--------|-------|-----|---------|
-| Shipping office | `/shipping` | Office Staff, Manager | [shipping-office.svg](../docs/ui/shipping-office.svg) |
+| Shipping list | `/shipping` | Office Staff, Manager | [shipping-list.svg](../docs/ui/shipping-list.svg) |
+| Shipping office | `/shipping/:id` | Office Staff, Manager | [shipping-office.svg](../docs/ui/shipping-office.svg) |
+| Bill of Lading | `/shipping/:id/bol` | Office Staff, Manager, assigned Driver | [bol.svg](../docs/ui/bol.svg) |
+| Delivery route | `/routes` | Office Staff, Manager | [route.svg](../docs/ui/route.svg) |
 | My deliveries | `/shipping` | Driver | [shipping-driver.svg](../docs/ui/shipping-driver.svg) |
 
 Same route, different screen by role.
@@ -238,15 +252,15 @@ Same route, different screen by role.
 
 ## Definition of Done
 
-*   [ ] Backend and frontend implemented per this spec (**FR-001** through **FR-010**)
-*   [ ] **Success Criteria (SC-001** through **SC-005)** met
+*   [ ] Backend and frontend implemented per this spec (**FR-001** through **FR-014**)
+*   [ ] **Success Criteria (SC-001** through **SC-007)** met
 *   [ ] Driver payload includes address, item, and quantity, and omits customer name and phone
 *   [ ] Assign sets `assigned` and `shippedAt`; deliver and pickup set `completed` and `completedAt`
 *   [ ] `features/reference/data-model.md`, `api.md`, and `behavior.md` updated for the new order fields
 
 ## Out of Scope
 
-*   A signature image or a printed Bill of Lading
-*   GPS or a route map
+*   A signature image or a PDF file of the Bill of Lading. The BOL record and screen are in this feature.
+*   A map or GPS. The route is an ordered list of stops, not a drawn map.
 *   Changing the driver after the order is assigned
 *   Customer email or text when the order is delivered

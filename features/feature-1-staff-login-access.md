@@ -1,6 +1,7 @@
 # Feature: Staff Login and Access
 
 **Feature ID:** 1
+**Kind:** Record-keeping. A user in this system is a staff account. There is no separate user table.
 **Branch pattern:** `feature/1-staff-authentication-access-management`
 **Status:** Draft
 **Created:** 2026-09-28

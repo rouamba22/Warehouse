@@ -1,6 +1,7 @@
 # Feature: Customer Management
 
 **Feature ID:** 2
+**Kind:** Record-keeping
 **Branch pattern:** `feature/2-customer-management`
 **Status:** Draft
 **Created:** 2026-09-28
@@ -203,9 +204,12 @@ Search uses `name`. If the list is empty, the API returns `[]` and the screen sh
 
 ## Screen Requirements
 
+The customer list is the selection screen. Choosing a row opens that customer.
+
 | Screen | Route | Who | Picture |
 |--------|-------|-----|---------|
-| Customers | `/customers` | Manager | [customers.svg](../docs/ui/customers.svg) |
+| Customer list | `/customers` | Manager | [customers-list.svg](../docs/ui/customers-list.svg) |
+| Customer | `/customers/:id` | Manager | [customers.svg](../docs/ui/customers.svg) |
 
 - Labels: **Customer ID**, **Business name**, **Address**, **Contact**, **Phone**, **Billing terms**, **Credit limit**, button **Add customer**, button **Search**, button **Save**, button **Deactivate**.
 - Empty list: `No customers yet.`

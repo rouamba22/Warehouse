@@ -1,6 +1,7 @@
 # Feature: Customer Order Management
 
 **Feature ID:** 6
+**Kind:** Daily warehouse work
 **Branch pattern:** `feature/6-customer-order-management`
 **Status:** Draft
 **Created:** 2026-09-28
@@ -62,6 +63,8 @@ The requirements file for this feature was empty on the requirements branch. Thi
 - **FR-006**: The system MUST NOT create an order line when quantity on hand is less than the quantity ordered. It shows `Not enough on hand.`
 - **FR-007**: A Warehouse Worker or a Manager MUST be allowed to pick an order. The pick list MUST show item number, description, bin, and quantity. It MUST NOT show customer name, phone, address, or billing terms. Office Staff and a Driver MUST NOT pick.
 - **FR-008**: When the pick is finished, the system MUST subtract each line quantity from `qtyOnHand` and set the order status to `ready`.
+- **FR-009**: Directed picking MUST show one line at a time, bin first. The worker MUST scan that bin, then scan the item, before the line is picked. A scan that does not match shows `That scan does not match this item.` or `Scan bin A-12 first.`
+- **FR-010**: After the pick lowers quantity on hand to the reorder point or below, Feature 5 MUST create the draft supplier order when its rule says so.
 
 ---
 
@@ -88,6 +91,7 @@ The requirements file for this feature was empty on the requirements branch. Thi
 - **SC-002**: A Warehouse Worker can pick that order, quantity on hand drops, and the status becomes `ready`.
 - **SC-003**: The pick screen does not show the customer name.
 - **SC-004**: A Driver cannot create or pick an order.
+- **SC-005**: The worker scans bin `A-12`, then scans `IN-4021`, and only then can finish that line.
 
 ---
 
@@ -177,6 +181,15 @@ Feature 8 adds driver, shipped date, completed date, and received-by on this sam
 * **When** I try to finish a pick
 * **Then** the system blocks it and shows `You do not have permission to perform this action.`
 
+### US-6.5 — Directed picking uses the scanner
+
+#### Scenario: Worker scans the directed bin and item
+* **Given** the next pick line is item `IN-4021` in bin `A-12`
+* **And** I am logged in as a Warehouse Worker
+* **When** I scan bin `A-12` and then scan item `IN-4021`
+* **Then** that line is picked
+* **And** the screen shows the next line, or **Finish pick** when no lines remain
+
 ---
 
 ## Data Ownership
@@ -202,6 +215,7 @@ Base path: `/warehouse`. Auth: Bearer token. Errors: `{ "message": "..." }`.
 | POST | `/warehouse/orders` | Yes | `201` order without `deliveryAddress` for office staff | `400` `No customer found with that name.` or `That customer is not active.` or `No item found with that number.` or `Quantity must be greater than zero.` or `Not enough on hand.` or `Add at least one item.` · `403` |
 | GET | `/warehouse/orders?status=pending` | Yes | `200` orders; worker payload has lines only, no customer name | `403` |
 | POST | `/warehouse/orders/:id/pick` | Yes | `200` order with status `ready` | `400` `This order is already picked.` or `Not enough on hand.` · `403` · `404` `No order found.` |
+| POST | `/warehouse/orders/:id/pick-line` | Yes | `200` line marked picked after both scans match | `400` `Scan bin A-12 first.` or `That scan does not match this item.` · `403` · `404` |
 
 The lookup is the only customer read Office Staff get. It must not select address, phone, or billing columns.
 
@@ -209,8 +223,9 @@ The lookup is the only customer read Office Staff get. It must not select addres
 
 | Screen | Route | Who | Picture |
 |--------|-------|-----|---------|
-| Customer orders | `/orders` | Office Staff, Manager | [customer-order.svg](../docs/ui/customer-order.svg) |
-| Pick | `/orders/:id/pick` | Warehouse Worker, Manager | [pick.svg](../docs/ui/pick.svg) |
+| Order list | `/orders` | Office Staff, Manager, Warehouse Worker | [orders-list.svg](../docs/ui/orders-list.svg) |
+| Customer order | `/orders/new` | Office Staff, Manager | [customer-order.svg](../docs/ui/customer-order.svg) |
+| Directed pick | `/orders/:id/pick` | Warehouse Worker, Manager | [scanner.svg](../docs/ui/scanner.svg) |
 
 - Office labels: **Customer name**, **Customer ID**, **Delivery** or **Pickup**, **Item number**, **Quantity**, button **Place order**. No address, phone, or billing fields.
 - Worker labels: **Item number**, **Bin**, **Quantity**, button **Finish pick**. No customer name.
@@ -220,8 +235,8 @@ The lookup is the only customer read Office Staff get. It must not select addres
 
 ## Definition of Done
 
-*   [ ] Backend and frontend implemented per this spec (**FR-001** through **FR-008**)
-*   [ ] **Success Criteria (SC-001** through **SC-004)** met
+*   [ ] Backend and frontend implemented per this spec (**FR-001** through **FR-010**)
+*   [ ] **Success Criteria (SC-001** through **SC-005)** met
 *   [ ] Office lookup returns only `id`, `customerCode`, and `businessName`
 *   [ ] Pick lowers `qtyOnHand` and sets status to `ready`
 *   [ ] `features/reference/data-model.md`, `api.md`, and `behavior.md` updated
@@ -230,5 +245,6 @@ The lookup is the only customer read Office Staff get. It must not select addres
 
 *   Assigning a driver, marking delivered, or marking picked up ([Feature 8](feature-8-shipping-delivery.md))
 *   Customer sell price, tax, and invoices
-*   Partial picks
+*   A pick path that skips the directed bin
+*   Partial picks of one line's quantity
 *   Editing an order after it is placed

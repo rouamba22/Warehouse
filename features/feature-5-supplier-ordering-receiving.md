@@ -1,6 +1,7 @@
 # Feature: Supplier Ordering and Receiving
 
 **Feature ID:** 5
+**Kind:** Daily warehouse work
 **Branch pattern:** `feature/5-supplier-ordering-receiving`
 **Status:** Draft
 **Created:** 2026-09-28
@@ -54,6 +55,8 @@ The requirements file for this feature was empty on the requirements branch. Thi
 - **FR-007**: Receiving MUST record the quantity received and the bin for each line, add the quantity received to `qtyOnHand`, and set the order status to `received`.
 - **FR-008**: A Warehouse Worker MUST NOT see unit cost or the order total.
 - **FR-009**: The system MUST NOT let Office Staff or a Driver create or receive a supplier order.
+- **FR-010**: After the quantity is received, a Warehouse Worker MUST put the stock away by scanning the bin, then scanning the item. The bin MUST be an active bin from [Feature 9](feature-9-company-warehouse.md). The scan MUST match the line's item.
+- **FR-011**: When quantity on hand for an active item falls to its reorder point or below, and no draft or open supplier order already contains that item, the system MUST create a supplier order with status `draft` for the reorder quantity. A Manager MUST approve that draft before it becomes `open`. The system MUST NOT send the order to the supplier.
 
 ---
 
@@ -78,6 +81,8 @@ The requirements file for this feature was empty on the requirements branch. Thi
 - **SC-002**: A Warehouse Worker can receive that order and the item's quantity on hand increases by the quantity received.
 - **SC-003**: The Warehouse Worker screen and API do not include unit cost or order total.
 - **SC-004**: Office Staff cannot create or receive a supplier order.
+- **SC-005**: A worker scans bin `A-12`, then scans `IN-4021`, and the received quantity is stored in that bin.
+- **SC-006**: When quantity on hand falls to the reorder point, a draft supplier order is waiting for the Manager. Approving it sets the status to `open`.
 
 ---
 
@@ -160,6 +165,29 @@ The requirements file for this feature was empty on the requirements branch. Thi
 * **When** I try to receive a supplier order
 * **Then** the system blocks it and shows `You do not have permission to perform this action.`
 
+### US-5.4 — Warehouse Worker puts stock away with a scanner
+
+#### Scenario: Worker scans the bin and then the item
+* **Given** item `IN-4021` was just received for bin `A-12`
+* **And** bin `A-12` is an active bin
+* **And** I am logged in as a Warehouse Worker
+* **When** I scan bin `A-12` and then scan item `IN-4021`
+* **Then** the received quantity is stored in bin `A-12`
+
+#### Scenario: The item scan does not match
+* **Given** the line is for item `IN-4021`
+* **When** I scan a different item
+* **Then** the system blocks it and shows `That scan does not match this item.`
+
+### US-5.5 — A low quantity creates a draft supplier order
+
+#### Scenario: Manager approves the draft
+* **Given** quantity on hand for `IN-4021` has fallen to its reorder point
+* **And** no draft or open supplier order already contains `IN-4021`
+* **Then** a supplier order for `IN-4021` exists with status `draft`
+* **When** I am logged in as a Manager and I approve that draft
+* **Then** the status becomes `open`
+
 ---
 
 ## Data Ownership
@@ -171,6 +199,8 @@ The supplier order is shared warehouse data. Money fields stay with the Manager.
 | Create a supplier order, see cost and total, receive | Manager |
 | See open orders without cost, receive them | Warehouse Worker |
 | Create or receive | Not Office Staff, not Driver |
+| Put stock away with the scanner | Warehouse Worker, Manager |
+| Approve a draft supplier order | Manager |
 
 Wrong role: `403` and `You do not have permission to perform this action.`
 
@@ -183,6 +213,9 @@ Base path: `/warehouse`. Auth: Bearer token. Errors: `{ "message": "..." }`.
 | POST | `/warehouse/supplier-orders` | Yes | `201` order with lines and `orderTotal` | `400` `Add at least one item.` or `Choose an active supplier.` or `Choose an active item.` or `This order is below the supplier minimum.` · `403` |
 | GET | `/warehouse/supplier-orders?status=open` | Yes | `200` array; money fields only for manager | `403` |
 | POST | `/warehouse/supplier-orders/:id/receive` | Yes | `200` order with status `received` and updated quantities | `400` `Quantity must be zero or more.` or `This order is already received.` · `403` · `404` `No supplier order found.` |
+| POST | `/warehouse/supplier-orders/:id/put-away` | Yes | `200` line stored in the scanned bin | `400` `Scan an active bin.` or `That scan does not match this item.` · `403` · `404` |
+| GET | `/warehouse/supplier-orders?status=draft` | Yes | `200` draft orders for the Manager | `403` |
+| POST | `/warehouse/supplier-orders/:id/approve` | Yes | `200` order with status `open` | `400` `This order is not a draft.` · `403` · `404` |
 
 Receive body: `{ "lines": [ { "lineId": 1, "qtyReceived": 10, "binLocation": "A-12" } ] }`.
 
@@ -190,8 +223,10 @@ Receive body: `{ "lines": [ { "lineId": 1, "qtyReceived": 10, "binLocation": "A-
 
 | Screen | Route | Who | Picture |
 |--------|-------|-----|---------|
-| New supplier order | `/supplier-orders` | Manager | [supplier-order.svg](../docs/ui/supplier-order.svg) |
+| Supplier order list | `/supplier-orders` | Manager, Warehouse Worker | [supplier-orders-list.svg](../docs/ui/supplier-orders-list.svg) |
+| New supplier order | `/supplier-orders/new` | Manager | [supplier-order.svg](../docs/ui/supplier-order.svg) |
 | Receive | `/supplier-orders/:id/receive` | Warehouse Worker, Manager | [receive.svg](../docs/ui/receive.svg) |
+| Put away | `/supplier-orders/:id/put-away` | Warehouse Worker, Manager | [scanner.svg](../docs/ui/scanner.svg) |
 
 - Manager labels: **Supplier**, **Item number**, **Quantity**, **Order total**, button **Place order**.
 - Worker labels: **Item number**, **Qty ordered**, **Qty received**, **Bin**, button **Receive shipment**. No cost and no order total.
@@ -200,8 +235,8 @@ Receive body: `{ "lines": [ { "lineId": 1, "qtyReceived": 10, "binLocation": "A-
 
 ## Definition of Done
 
-*   [ ] Backend and frontend implemented per this spec (**FR-001** through **FR-009**)
-*   [ ] **Success Criteria (SC-001** through **SC-004)** met
+*   [ ] Backend and frontend implemented per this spec (**FR-001** through **FR-011**)
+*   [ ] **Success Criteria (SC-001** through **SC-006)** met
 *   [ ] Receive updates `items.qtyOnHand` and sets status to `received`
 *   [ ] Worker responses omit `unitCost` and `orderTotal`
 *   [ ] `features/reference/data-model.md`, `api.md`, and `behavior.md` updated
@@ -209,5 +244,6 @@ Receive body: `{ "lines": [ { "lineId": 1, "qtyReceived": 10, "binLocation": "A-
 ## Out of Scope
 
 *   Partial receive across more than one day
-*   Sending the order to the supplier by email
+*   Sending the order to the supplier by email or EDI
 *   Returns to the supplier
+*   The company and bin records themselves ([Feature 9](feature-9-company-warehouse.md))

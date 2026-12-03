@@ -2,11 +2,13 @@
 
 Draw.io files for the warehouse design draft. Open each `.drawio` file in [diagrams.net](https://app.diagrams.net) (Draw.io). The same three views are drawn below in Mermaid so they can be read on GitHub.
 
-| View | File |
-|------|------|
-| System Context | [c4-context.drawio](c4-context.drawio) |
-| Container | [c4-container.drawio](c4-container.drawio) |
-| Deployment | [c4-deployment.drawio](c4-deployment.drawio) |
+| View | Picture on GitHub | Draw.io source |
+|------|------------------|----------------|
+| System Context | [c4-context.svg](c4-context.svg) | [c4-context.drawio](c4-context.drawio) |
+| Container | [c4-container.svg](c4-container.svg) | [c4-container.drawio](c4-container.drawio) |
+| Deployment | [c4-deployment.svg](c4-deployment.svg) | [c4-deployment.drawio](c4-deployment.drawio) |
+
+The SVG pictures are what to review on GitHub. The `.drawio` files are the editable sources. The architecture is client-server: [ADR-0005](../adr/0005-client-server.md).
 
 Decisions behind the boxes: [ADR-0001](../adr/0001-vue-express-mysql-stack.md), [ADR-0002](../adr/0002-role-based-shared-warehouse-data.md).
 

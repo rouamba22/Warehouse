@@ -88,3 +88,4 @@ What we chose, in one or two sentences.
 | [0002](0002-role-based-shared-warehouse-data.md) | Role-based shared warehouse data | Accepted |
 | [0003](0003-session-token-until-logout.md) | Session token until logout | Accepted |
 | [0004](0004-inventory-quantity-changes.md) | Inventory quantity changes | Accepted |
+| [0005](0005-client-server.md) | Client-server architecture | Accepted |

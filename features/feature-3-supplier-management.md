@@ -1,6 +1,7 @@
 # Feature: Supplier Management
 
 **Feature ID:** 3
+**Kind:** Record-keeping
 **Branch pattern:** `feature/3-supplier-management`
 **Status:** Draft
 **Created:** 2026-09-28
@@ -196,9 +197,12 @@ Base path: `/warehouse`. Auth: Bearer token. Errors: `{ "message": "..." }`.
 
 ## Screen Requirements
 
+The supplier list is the selection screen. Choosing a row opens that supplier.
+
 | Screen | Route | Who | Picture |
 |--------|-------|-----|---------|
-| Suppliers | `/suppliers` | Manager | [suppliers.svg](../docs/ui/suppliers.svg) |
+| Supplier list | `/suppliers` | Manager | [suppliers-list.svg](../docs/ui/suppliers-list.svg) |
+| Supplier | `/suppliers/:id` | Manager | [suppliers.svg](../docs/ui/suppliers.svg) |
 
 - Labels: **Business name**, **Address**, **Ship days**, **Terms**, **Minimum order amount**, button **Add supplier**, button **Search**, button **Save**, button **Deactivate**.
 - Empty list: `No suppliers yet.`

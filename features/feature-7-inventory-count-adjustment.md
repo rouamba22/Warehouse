@@ -1,6 +1,7 @@
 # Feature: Inventory Count and Adjustment
 
 **Feature ID:** 7
+**Kind:** Daily warehouse work
 **Branch pattern:** `feature/7-inventory-count-adjustment`
 **Status:** Draft
 **Created:** 2026-09-28
